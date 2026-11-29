@@ -40,7 +40,7 @@ You MUST respond strictly in a valid JSON object matching the schema below. Do n
 export const analyzeBehavior = async (assessmentData, checkInData) => {
   try {
     const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
+      model: "gemini-3.5-flash-lite",
       systemInstruction: systemInstruction,
       generationConfig: { responseMimeType: "application/json" }
     });

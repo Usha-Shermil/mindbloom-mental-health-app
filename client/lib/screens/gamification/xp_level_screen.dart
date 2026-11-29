@@ -7,7 +7,6 @@
 // ============================================================
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 
 
@@ -169,7 +168,24 @@ class _XpLevelScreenState extends State<XpLevelScreen>
         body: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            _buildAppBar(),
+            SliverAppBar(
+              pinned: true,
+              centerTitle: true,
+              elevation: 0,
+              backgroundColor: _C.brand,
+              foregroundColor: Colors.white,
+              leading: const BackButton(),
+              title: const Text('XP Level', style: TextStyle(
+                fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white,
+              )),
+              actions: const [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 18),
+                  child: Icon(Icons.notifications_outlined, size: 18),
+                ),
+              ],
+            ),
+            SliverToBoxAdapter(child: _buildLevelHeader()),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 80),
               sliver: SliverList(
@@ -190,181 +206,123 @@ class _XpLevelScreenState extends State<XpLevelScreen>
         ),
       );
 
-  // ── App bar with hero ─────────────────────────────────────────────────────
-  SliverAppBar _buildAppBar() => SliverAppBar(
-        expandedHeight:  190,
-        pinned:          true,
-        elevation:       0,
-        backgroundColor: _C.brand,
-        automaticallyImplyLeading: false,
-        flexibleSpace: FlexibleSpaceBar(
-          background: Container(
-            decoration: const BoxDecoration(
-              color: _C.brand,
-              borderRadius: BorderRadius.only(
-                bottomLeft:  Radius.circular(28),
-                bottomRight: Radius.circular(28),
+  Widget _buildLevelHeader() => Container(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+        decoration: const BoxDecoration(
+          color: _C.brand,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        ),
+        child: Column(
+          children: [
+            Text('Your experience progress', style: TextStyle(
+              fontSize: 12, color: Colors.white.withOpacity(.55),
+            )),
+            const SizedBox(height: 14),
+            // Level hero card
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color:        Colors.white.withOpacity(.12),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                    color: Colors.white.withOpacity(.18)),
               ),
-            ),
-            padding: const EdgeInsets.fromLTRB(18, 52, 18, 18),
-            child: Column(
-              children: [
-                // Title row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Back button
-                    GestureDetector(
-                      onTap: () => Navigator.maybePop(context),
-                      child: Container(
-                        width: 36, height: 36,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(.14),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                              color: Colors.white.withOpacity(.22)),
-                        ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 15),
-                      ),
-                    ),
-                    // Title + sub
-                    Column(children: [
-                      const Text('XP Level',
-                          style: TextStyle(
-                            fontSize:   20,
-                            fontWeight: FontWeight.w800,
-                            color:      Colors.white,
-                            letterSpacing: -.3,
-                          )),
-                      Text('Your experience progress',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withOpacity(.55),
-                          )),
-                    ]),
-                    // Bell
-                    Container(
-                      width: 36, height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(.14),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: Colors.white.withOpacity(.22)),
-                      ),
-                      child: const Icon(Icons.notifications_outlined,
-                          color: Colors.white, size: 18),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 14),
-
-                // Level hero card
+              child: Row(children: [
+                // Level badge
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  width: 64,
+                  constraints: const BoxConstraints(minHeight: 64),
                   decoration: BoxDecoration(
-                    color:        Colors.white.withOpacity(.12),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                        color: Colors.white.withOpacity(.18)),
+                    color:        Colors.white,
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Row(children: [
-                    // Level badge
-                    Container(
-                      width: 64, height: 64,
-                      decoration: BoxDecoration(
-                        color:        Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('${_data.level}',
+                          style: const TextStyle(
+                            fontSize:   24,
+                            fontWeight: FontWeight.w900,
+                            color:      _C.brand,
+                            height:     1,
+                          )),
+                      const Text('LEVEL',
+                          style: TextStyle(
+                            fontSize:   9,
+                            fontWeight: FontWeight.w700,
+                            color:      _C.textMid,
+                            letterSpacing: .5,
+                          )),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+
+                // Info + bar
+                Expanded(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(_data.levelTitle,
+                        style: const TextStyle(
+                          fontSize:   16,
+                          fontWeight: FontWeight.w800,
+                          color:      Colors.white,
+                        )),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${_data.currentXP} / ${_data.xpGoal} XP'
+                      ' — ${_data.xpNeeded} XP to Level ${_data.level + 1}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.white.withOpacity(.55),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                    ),
+                    const SizedBox(height: 9),
+                    // Animated bar
+                    AnimatedBuilder(
+                      animation: _barAnim,
+                      builder: (_, __) => ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value:           _barAnim.value * _data.progress,
+                          minHeight:       8,
+                          backgroundColor: Colors.white.withOpacity(.15),
+                          valueColor: const AlwaysStoppedAnimation(
+                              Colors.white),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    // Bar labels
+                    AnimatedBuilder(
+                      animation: _barAnim,
+                      builder: (_, __) => Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 8,
+                        runSpacing: 2,
                         children: [
-                          Text('${_data.level}',
-                              style: const TextStyle(
-                                fontSize:   24,
-                                fontWeight: FontWeight.w900,
-                                color:      _C.brand,
-                                height:     1,
-                              )),
-                          const Text('LEVEL',
-                              style: TextStyle(
-                                fontSize:   9,
-                                fontWeight: FontWeight.w700,
-                                color:      _C.textMid,
-                                letterSpacing: .5,
-                              )),
+                          Text(
+                            '${(_barAnim.value * _data.pct).round()}% complete',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.white.withOpacity(.5),
+                            ),
+                          ),
+                          Text(
+                            'Level ${_data.level + 1} unlocks at ${_data.xpGoal} XP',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.white.withOpacity(.5),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 14),
-
-                    // Info + bar
-                    Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(_data.levelTitle,
-                            style: const TextStyle(
-                              fontSize:   16,
-                              fontWeight: FontWeight.w800,
-                              color:      Colors.white,
-                            )),
-                        const SizedBox(height: 3),
-                        Text(
-                          '${_data.currentXP} / ${_data.xpGoal} XP'
-                          ' — ${_data.xpNeeded} XP to Level ${_data.level + 1}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.white.withOpacity(.55),
-                          ),
-                        ),
-                        const SizedBox(height: 9),
-                        // Animated bar
-                        AnimatedBuilder(
-                          animation: _barAnim,
-                          builder: (_, __) => ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value:           _barAnim.value * _data.progress,
-                              minHeight:       8,
-                              backgroundColor: Colors.white.withOpacity(.15),
-                              valueColor: const AlwaysStoppedAnimation(
-                                  Colors.white),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        // Bar labels
-                        AnimatedBuilder(
-                          animation: _barAnim,
-                          builder: (_, __) => Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '${(_barAnim.value * _data.pct).round()}% complete',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white.withOpacity(.5),
-                                ),
-                              ),
-                              Text(
-                                'Level ${_data.level + 1} unlocks at ${_data.xpGoal} XP',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white.withOpacity(.5),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
-                  ]),
-                ),
-              ],
+                  ],
+                )),
+              ]),
             ),
-          ),
+          ],
         ),
       );
 
@@ -407,12 +365,12 @@ class _XpLevelScreenState extends State<XpLevelScreen>
             color: _C.brand, borderRadius: BorderRadius.circular(2)),
         ),
         const SizedBox(width: 7),
-        Text(text, style: const TextStyle(
+        Expanded(child: Text(text, style: const TextStyle(
           fontSize:   10,
           fontWeight: FontWeight.w800,
           color:      _C.brand,
           letterSpacing: 1.1,
-        )),
+        ))),
       ]);
 
   // ── How to earn XP card ───────────────────────────────────────────────────
