@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../models/plan_tree_progress.dart';
 import 'streak_screen.dart';       // ← Screen 2
 import 'xp_level_screen.dart';     // ← Screen 3
 import 'challenges_screen.dart';   // ← Screen 4 
@@ -63,7 +64,8 @@ class _GData {
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 class GamificationHomeScreen extends StatefulWidget {
-  const GamificationHomeScreen({super.key});
+  final bool visible;
+  const GamificationHomeScreen({super.key, this.visible = true});
   @override
   State<GamificationHomeScreen> createState() => _ScreenState();
 }
@@ -82,20 +84,9 @@ class _ScreenState extends State<GamificationHomeScreen>
   void initState() {
     super.initState();
 
-    // Default fallbacks while loading
-    _d = const _GData(
-      name:       'Alex',
-      rankTitle:  'Mindful Explorer',
-      treeState:  'Seedling',
-      points:     1250,
-      streak:     7,
-      xpLevel:    5,
-      currentXP:  340, 
-      xpGoal:     500,
-      challenges: 2,
-      badges:     3,
-      wellness:   0.0,
-    );
+    _d = const _GData(name: '', rankTitle: 'Mindful Beginner', treeState: 'Seedling',
+        points: 0, streak: 0, xpLevel: 1, currentXP: 0, xpGoal: 500,
+        challenges: 0, badges: 0, wellness: 0);
 
     _loadSharedPrefsData();
 
@@ -123,6 +114,12 @@ class _ScreenState extends State<GamificationHomeScreen>
     });
   }
 
+  @override
+  void didUpdateWidget(GamificationHomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.visible && !oldWidget.visible) _loadSharedPrefsData();
+  }
+
   Future<void> _loadSharedPrefsData() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -132,37 +129,14 @@ class _ScreenState extends State<GamificationHomeScreen>
     final currentXP     = prefs.getInt('currentXP') ?? 0;
     final xpLevel       = prefs.getInt('xpLevel') ?? 1;
 
-    // Active plan
-    final activePlan        = prefs.getString('activePlan');
-    final activePlanDay     = prefs.getInt('activePlanDay') ?? 1;
-    final activePlanProgress = prefs.getInt('activePlanProgress') ?? 0;
-
-    // Completed plans history
-    final completedList = prefs.getStringList('completedPlansList') ?? [];
-    final completedCount = completedList.length;
-
-    // Plan Wellness ring value: total activities done / 21 (7 days × 3 activities)
-    double wellness = 0.0;
-    String treeState = 'Seedling';
-
-    if (activePlan != null) {
-      final totalDone = ((activePlanDay - 1) * 3) + activePlanProgress;
-      wellness = (totalDone / 21.0).clamp(0.0, 1.0);
-
-      if (wellness >= 1.0) {
-        treeState = 'Thriving';
-      } else if (wellness >= 0.5) {
-        treeState = 'Flourishing';
-      } else if (wellness >= 0.25) {
-        treeState = 'Growing';
-      } else {
-        treeState = 'Needs Care';
-      }
-    } else if (completedCount > 0) {
-      // No active plan but has history — show past achievement
-      wellness = 1.0;
-      treeState = 'Thriving';
+    PlanTreeProgress? plan;
+    try {
+      plan = await PlanTreeProgress.load();
+    } catch (_) {
+      // The card displays an unavailable state if the request fails.
     }
+    if (!mounted) return;
+    final completedCount = plan?.completedPlans ?? 0;
 
     // Rank title derived from XP level + completed plans
     String rankTitle;
@@ -177,9 +151,6 @@ class _ScreenState extends State<GamificationHomeScreen>
       rankTitle = 'Mindful Beginner';
     }
 
-    // Active challenges = number of incomplete plan days remaining
-    final challengesRemaining = activePlan != null ? (7 - activePlanDay + 1).clamp(0, 7) : 0;
-
     // Badges = one per completed plan + one per 5 streak days
     final badges = completedCount + (streak ~/ 5);
 
@@ -190,15 +161,15 @@ class _ScreenState extends State<GamificationHomeScreen>
       _d = _GData(
         name:       name,
         rankTitle:  rankTitle,
-        treeState:  treeState,
+        treeState:  plan?.stage ?? 'Unavailable',
         points:     points,
         streak:     streak,
         xpLevel:    xpLevel,
         currentXP:  currentXP,
         xpGoal:     500,
-        challenges: challengesRemaining,
+        challenges: plan?.remainingDays ?? 0,
         badges:     badges,
-        wellness:   wellness,
+        wellness:   plan?.completion ?? 0,
       );
     });
   }
@@ -223,7 +194,7 @@ class _ScreenState extends State<GamificationHomeScreen>
       // ── XP Level → XpLevelScreen ─────────────────────────────────────────
       case 'xp_level':
         Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const XpLevelScreen()));
+            MaterialPageRoute(builder: (_) => XpLevelScreen(level: _d.xpLevel, currentXP: _d.currentXP, xpGoal: _d.xpGoal, levelTitle: _d.rankTitle)));
         break;
 
       // ── Challenges → ChallengesScreen 
@@ -235,7 +206,7 @@ class _ScreenState extends State<GamificationHomeScreen>
       // ── Rewards → RewardsScreen 
       case 'rewards':
         Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const RewardsScreen()));
+            MaterialPageRoute(builder: (_) => RewardsScreen(points: _d.points)));
         break;
 
       // ── Badges → BadgesScreen ─────────────────────────────────────────────
@@ -247,7 +218,7 @@ class _ScreenState extends State<GamificationHomeScreen>
       // ── Tree → TreeScreen (Digital Mental Twin) ───────────────────────────
       case 'tree':
         Navigator.push(context,
-            MaterialPageRoute(builder: (_) => TreeScreen(userId: 'demo_user')));
+            MaterialPageRoute(builder: (_) => const TreeScreen()));
         break;
 
       // ── Other screens — add Navigator.push as you build them ──────────────
@@ -385,9 +356,9 @@ class _ScreenState extends State<GamificationHomeScreen>
           icon:      Icons.star_border_rounded,
           iconColor: _C.amber,
           iconBg:    _C.amberBg,
-          value:     '1,250',
+          value:     '${_d.points}',
           sub:       'Points Total',
-          chipText:  '+50 today',
+          chipText:  'Rewards',
           chipColor: _C.amber,
           chipBg:    _C.amberBg,
           onTap:     () => _go('rewards'),
@@ -639,7 +610,7 @@ class _ScreenState extends State<GamificationHomeScreen>
                 ]),
                 const SizedBox(height: 4),
                 const Text(
-                  'Your tree reflects your wellbeing today',
+                  'Your tree grows with your plan progress',
                   style: TextStyle(fontSize: 11, color: _C.textMid),
                 ),
                 const SizedBox(height: 10),
@@ -809,7 +780,7 @@ class _ScreenState extends State<GamificationHomeScreen>
               const SizedBox(height: 4),
               const Text(
                 'Complete today\'s breathing exercise to grow '
-                'your tree and earn 20 XP!',
+                'your tree!',
                 style: TextStyle(
                   fontSize: 12, color: _C.textMid, height: 1.5),
               ),

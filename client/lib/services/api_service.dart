@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
 
@@ -40,32 +39,6 @@ class ApiService {
       ),
     );
 
-    // Logging Interceptor to print detailed network logs
-    _dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          debugPrint('🌐 [API Request] ${options.method} -> ${options.uri}');
-          debugPrint('🌐 Headers: ${options.headers}');
-          if (options.data != null) {
-            debugPrint('🌐 Payload: ${options.data}');
-          }
-          return handler.next(options);
-        },
-        onResponse: (response, handler) {
-          debugPrint('✅ [API Response] (${response.statusCode}) -> ${response.requestOptions.uri}');
-          debugPrint('✅ Data: ${response.data}');
-          return handler.next(response);
-        },
-        onError: (DioException e, handler) {
-          debugPrint('❌ [API Error] (${e.response?.statusCode ?? "No Status"}) -> ${e.requestOptions.uri}');
-          debugPrint('❌ Message: ${e.message}');
-          if (e.response?.data != null) {
-            debugPrint('❌ Error Data: ${e.response?.data}');
-          }
-          return handler.next(e);
-        },
-      ),
-    );
   }
 
   // HTTP GET

@@ -1,7 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/api_service.dart';
+import 'root_scaffold.dart';
 import 'auth/login_screen.dart';
+import 'auth/register_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -45,18 +50,24 @@ class _SplashScreenState extends
     ));
 
     _controller.forward();
+    _openApp();
+  }
 
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-              const WelcomeScreen()
-          )
-        );
+  Future<void> _openApp() async {
+    final prefs = await SharedPreferences.getInstance();
+    Widget next = const WelcomeScreen();
+    if (prefs.getString('token')?.isNotEmpty == true) {
+      try {
+        await ApiService().get('/auth/profile');
+        next = const RootScaffold();
+      } on DioException catch (error) {
+        if (error.response?.statusCode == 401) await prefs.clear();
       }
-    });
+    }
+    if (!mounted) return;
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => next));
   }
 
   @override
@@ -419,7 +430,7 @@ class _WelcomeScreenState extends
                             context,
                             MaterialPageRoute(
                               builder: (context) =>
-                                const LoginScreen()
+                                const RegisterScreen()
                             )
                           );
                         },
@@ -458,7 +469,7 @@ class _WelcomeScreenState extends
                               ),
                               SizedBox(width: 8),
                               Text(
-                                'Get Started',
+                                'Create Account',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight:

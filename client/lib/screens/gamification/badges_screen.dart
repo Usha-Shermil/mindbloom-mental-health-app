@@ -9,19 +9,6 @@
 //   • Locked badges shown greyscale with a lock icon
 //   • Tap any badge → bottom sheet shows the earn condition
 //
-//  Setup:
-//   1. Copy to lib/screens/gamification/badges_screen.dart
-//   2. No extra packages required
-//   3. In gamification_home_screen.dart add:
-//        import 'badges_screen.dart';
-//      and inside _go():
-//        case 'badges':
-//          Navigator.push(context,
-//              MaterialPageRoute(builder: (_) => const BadgesScreen()));
-//          break;
-//   4. Replace the mock _badges list with your real API data
-// ============================================================
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -100,21 +87,21 @@ class _BadgesScreenState extends State<BadgesScreen>
       condition: 'Complete your very first daily check-in',
       icon: Icons.flag_rounded,
       color: _C.olive, bg: _C.oliveBg,
-      earned: true, earnedDate: 'Earned on 12 May 2026',
+      earned: false,
     ),
     BadgeItem(
       id: 'b2', title: 'Week Warrior',
       condition: 'Maintain a 7-day streak without missing a day',
       icon: Icons.local_fire_department_rounded,
       color: _C.red, bg: _C.redBg,
-      earned: true, earnedDate: 'Earned on 18 May 2026',
+      earned: false,
     ),
     BadgeItem(
       id: 'b3', title: 'Mindful Mind',
       condition: 'Complete 10 meditation or breathing sessions',
       icon: Icons.self_improvement_rounded,
       color: _C.purple, bg: _C.purpleBg,
-      earned: true, earnedDate: 'Earned on 22 May 2026',
+      earned: false,
     ),
     BadgeItem(
       id: 'b4', title: 'Journal Keeper',

@@ -77,7 +77,10 @@ class _LevelItem {
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 class XpLevelScreen extends StatefulWidget {
-  const XpLevelScreen({super.key});
+  final int level, currentXP, xpGoal;
+  final String levelTitle;
+  const XpLevelScreen({super.key, required this.level, required this.currentXP,
+    required this.xpGoal, required this.levelTitle});
   @override
   State<XpLevelScreen> createState() => _XpLevelScreenState();
 }
@@ -88,13 +91,8 @@ class _XpLevelScreenState extends State<XpLevelScreen>
   late final AnimationController _ctrl;
   late final Animation<double>   _barAnim;
 
-  // ── Sample data — replace with real API response ──────────────────────────
-  final _data = const _XPData(
-    level:      5,
-    currentXP:  340,
-    xpGoal:     500,
-    levelTitle: 'Mindful Explorer',
-  );
+  _XPData get _data => _XPData(level: widget.level, currentXP: widget.currentXP,
+      xpGoal: widget.xpGoal, levelTitle: widget.levelTitle);
 
   final _earnItems = const [
     _EarnItem(
@@ -139,13 +137,11 @@ class _XpLevelScreenState extends State<XpLevelScreen>
     ),
   ];
 
-  final _levels = const [
-    _LevelItem(level: 1, title: 'Newcomer',        desc: 'Started the wellness journey',          state: _TLState.done),
-    _LevelItem(level: 2, title: 'Beginner',         desc: 'First week of daily check-ins',         state: _TLState.done),
-    _LevelItem(level: 3, title: 'Practitioner',     desc: 'Completed first breathing challenge',   state: _TLState.done),
-    _LevelItem(level: 4, title: 'Wellness Seeker',  desc: 'Logged mood for 30 days',              state: _TLState.done),
-    _LevelItem(level: 5, title: 'Mindful Explorer', desc: 'Currently at 340 / 500 XP',            state: _TLState.current),
-    _LevelItem(level: 6, title: 'Habit Builder',    desc: 'Reach 500 XP to unlock',               state: _TLState.locked),
+  List<_LevelItem> get _levels => [
+    _LevelItem(level: widget.level, title: widget.levelTitle,
+        desc: '${widget.currentXP} / ${widget.xpGoal} XP', state: _TLState.current),
+    _LevelItem(level: widget.level + 1, title: 'Next level',
+        desc: 'Reach ${widget.xpGoal} XP to unlock', state: _TLState.locked),
   ];
 
   @override

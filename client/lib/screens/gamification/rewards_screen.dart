@@ -6,27 +6,6 @@
 // ============================================================
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-// ── Standalone entry point (remove when integrating) ─────────────────────────
-void main() {
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor:          Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-  ));
-  runApp(const _App());
-}
-
-class _App extends StatelessWidget {
-  const _App();
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(useMaterial3: true),
-        home: const RewardsScreen(),
-      );
-}
-
 // ── Colour tokens ─────────────────────────────────────────────────────────────
 class _C {
   static const brand        = Color(0xFF174143);
@@ -105,7 +84,8 @@ class Reward {
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 class RewardsScreen extends StatefulWidget {
-  const RewardsScreen({super.key});
+  final int points;
+  const RewardsScreen({super.key, required this.points});
   @override
   State<RewardsScreen> createState() => _RewardsScreenState();
 }
@@ -119,7 +99,7 @@ class _RewardsScreenState extends State<RewardsScreen>
   final Set<String> _claimingIds = {};
 
   // ── User points — replace with real API data ──────────────────────────────
-  int _userPoints = 1250;
+  late int _userPoints;
 
   // ── Reward catalogue — replace with real API fetch ────────────────────────
   List<Reward> _rewards = const [
@@ -127,7 +107,7 @@ class _RewardsScreenState extends State<RewardsScreen>
       id: 'r1', title: 'Meditation',
       description: '10-min guided meditation session',
       pointsRequired: 200,
-      status:  RewardStatus.claimed,
+      status:  RewardStatus.locked,
       icon:    Icons.self_improvement_rounded,
       iconColor: _C.blue,    iconBg: _C.blueBg,
       borderColor: _C.blue, category: 'Wellness',
@@ -136,7 +116,7 @@ class _RewardsScreenState extends State<RewardsScreen>
       id: 'r2', title: 'Journal Theme',
       description: 'Exclusive dark theme for your journal',
       pointsRequired: 300,
-      status:  RewardStatus.claimed,
+      status:  RewardStatus.locked,
       icon:    Icons.palette_rounded,
       iconColor: _C.purple,  iconBg: _C.purpleBg,
       borderColor: _C.purple,  category: 'Customise',
@@ -145,7 +125,7 @@ class _RewardsScreenState extends State<RewardsScreen>
       id: 'r3', title: 'Breathing Pack',
       description: 'Unlock 5 advanced breathing exercises',
       pointsRequired: 500,
-      status:  RewardStatus.available,
+      status:  RewardStatus.locked,
       icon:    Icons.air_rounded,
       iconColor:  _C.olive,   iconBg: _C.oliveBg,
       borderColor: _C.olive, category: 'Wellness',
@@ -154,7 +134,7 @@ class _RewardsScreenState extends State<RewardsScreen>
       id: 'r4', title: 'Streak Shield',
       description: 'Protect your streak for 1 missed day',
       pointsRequired: 750,
-      status:  RewardStatus.available,
+      status:  RewardStatus.locked,
       icon:    Icons.shield_rounded,
       iconColor:_C.amber,   iconBg: _C.amberBg,
       borderColor: _C.amber, category: 'Special',
@@ -224,6 +204,10 @@ class _RewardsScreenState extends State<RewardsScreen>
   @override
   void initState() {
     super.initState();
+    _userPoints = widget.points;
+    _rewards = _rewards.map((reward) => reward.pointsRequired <= _userPoints
+        ? reward.copyWith(status: RewardStatus.available)
+        : reward).toList();
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 500));
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);

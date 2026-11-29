@@ -38,7 +38,7 @@ class _C {
 }
 
 // ── Challenge status enum ─────────────────────────────────────────────────────
-enum ChallengeStatus { active, completed, locked }
+enum ChallengeStatus { available, active, completed, locked }
 
 // ── Challenge model ───────────────────────────────────────────────────────────
 class Challenge {
@@ -82,7 +82,8 @@ class Challenge {
         completedDays: completedDays ?? this.completedDays,
         points:        points,
         doneToday:     doneToday    ?? this.doneToday,
-        status:        status,
+        status:        completedDays == null ? status :
+            completedDays >= totalDays ? ChallengeStatus.completed : ChallengeStatus.active,
         icon:          icon,
         iconColor:     iconColor,
         iconBg:        iconBg,
@@ -106,45 +107,30 @@ class _ChallengesScreenState extends State<ChallengesScreen>
   // Tracks which challenge IDs are waiting for API response
   final Set<String> _loadingIds = {};
 
-  // ── Sample data — swap with real API fetch ────────────────────────────────
   List<Challenge> _challenges = const [
     Challenge(
       id:            'c1',
       title:         'Meditation',
       description:   'Practice mindfulness meditation daily for 7 days',
       totalDays:     7,
-      completedDays: 5,
+      completedDays: 0,
       points:        150,
-      doneToday:     true,
-      status:        ChallengeStatus.active,
+      doneToday:     false,
+      status:        ChallengeStatus.available,
       icon:          Icons.self_improvement_rounded,
       iconColor:     _C.blue,
       iconBg:        _C.blueBg,
       accentColor:   _C.blue,
     ),
-    // Challenge(
-    //   id:            'c2',
-    //   title:         'Meditation',
-    //   description:   'Find your center with a guided session',
-    //   totalDays:     7,
-    //   completedDays: 3,
-    //   points:        200,
-    //   doneToday:     false,
-    //   status:        ChallengeStatus.active,
-    //   icon:          Icons.bedtime_rounded,
-    //   iconColor:     _C.blue,
-    //   iconBg:        _C.blueBg,
-    //   accentColor:   _C.blue,
-    // ),
     Challenge(
       id:            'c3',
       title:         'Daily Journaling',
       description:   'Write a journal entry every day for 7 days',
       totalDays:     7,
-      completedDays: 2,
+      completedDays: 0,
       points:        120,
       doneToday:     false,
-      status:        ChallengeStatus.active,
+      status:        ChallengeStatus.available,
       icon:          Icons.menu_book_rounded,
       iconColor:     _C.purple,
       iconBg:        _C.purpleBg,
@@ -155,10 +141,10 @@ class _ChallengesScreenState extends State<ChallengesScreen>
       title:         'Breathing Exercise',
       description:   'Complete a 5-minute breathing session each day',
       totalDays:     7,
-      completedDays: 7,
+      completedDays: 0,
       points:        100,
-      doneToday:     true,
-      status:        ChallengeStatus.completed,
+      doneToday:     false,
+      status:        ChallengeStatus.available,
       icon:          Icons.air_rounded,
       iconColor:     _C.olive,
       iconBg:        _C.oliveBg,

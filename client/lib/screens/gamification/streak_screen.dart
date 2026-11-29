@@ -65,18 +65,12 @@ class StreakScreen extends StatefulWidget {
 class _StreakScreenState extends State<StreakScreen>
     with TickerProviderStateMixin {
 
-  // ── sample data ──────────────────────────────
-  StreakData data = const StreakData(
-    currentStreak: 9,
-    longestStreak: 21,
-    totalCheckIns: 47,
-    last28Days: [
-      true,  true,  false, true,  true,  true,  false,
-      true,  true,  true,  false, true,  true,  true,
-      true,  false, true,  true,  true,  true,  false,
-      true,  true,  true,  true,  true,  true,  false,
-    ],
-    thisWeek: [true, true, true, true, true, true, false],
+  StreakData data = StreakData(
+    currentStreak: 0,
+    longestStreak: 0,
+    totalCheckIns: 0,
+    last28Days: List.filled(28, false),
+    thisWeek: List.filled(7, false),
   );
 
   bool _checkedInToday = false;
@@ -137,10 +131,10 @@ class _StreakScreenState extends State<StreakScreen>
       _checkedInToday = true;
       data = StreakData(
         currentStreak: data.currentStreak + 1,
-        longestStreak: data.longestStreak,
+        longestStreak: math.max(data.longestStreak, data.currentStreak + 1),
         totalCheckIns: data.totalCheckIns + 1,
-        last28Days: data.last28Days,
-        thisWeek: [...data.thisWeek.sublist(0, 6), true],
+        last28Days: [...data.last28Days.take(27), true],
+        thisWeek: List.of(data.thisWeek)..[DateTime.now().weekday - 1] = true,
       );
     });
     _counterController.reset();

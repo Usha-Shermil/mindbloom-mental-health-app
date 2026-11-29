@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'screens/auth/login_screen.dart';
-import 'screens/root_scaffold.dart';
 import 'screens/splash_screen.dart';
 
 Future<void> main() async {
@@ -63,70 +60,5 @@ class MyApp extends StatelessWidget {
       ),
       home: const SplashScreen(),
     );
-  }
-}
-
-class AuthWrapper extends StatefulWidget {
-  const AuthWrapper({super.key});
-
-  @override
-  State<AuthWrapper> createState() =>
-    _AuthWrapperState();
-}
-
-class _AuthWrapperState extends
-  State<AuthWrapper> {
-
-  bool isLoading = true;
-  bool isLoggedIn = false;
-
-  @override
-  void initState() {
-    super.initState();
-    checkLogin();
-  }
-
-  Future<void> checkLogin() async {
-    final prefs =
-      await SharedPreferences.getInstance();
-    final token = prefs.getString('token');
-
-    setState(() {
-      isLoggedIn = token != null;
-      isLoading = false;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF174143),
-        body: Center(
-          child: Column(
-            mainAxisAlignment:
-              MainAxisAlignment.center,
-            children: [
-              Text(
-                '🌱 MindBloom',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold
-                )
-              ),
-              SizedBox(height: 20),
-              CircularProgressIndicator(
-                color: Colors.white
-              )
-            ]
-          )
-        )
-      );
-    }
-
-    return isLoggedIn
-      ? const RootScaffold()
-      : const LoginScreen();
   }
 }

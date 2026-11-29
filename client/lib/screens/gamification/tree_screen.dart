@@ -1,33 +1,12 @@
-// ============================================================
-// Screen 7 — Digital Mental Twin Tree Screen
-// Final Year Project — Gamification Module
-//
-// Fetches wellness score from GET /api/wellness/:userId and renders
-// a CustomPainter tree whose visual state (glow, canopy fullness,
-// flowers, stress clouds) responds to the score.
-//
-// Color scheme: 75% white, 25% dark teal (#174143)
-//
-// Dependencies (add to pubspec.yaml):
-//   http: ^1.2.0
-// ============================================================
-
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../services/api_service.dart';
+import '../../models/plan_tree_progress.dart';
 
 const Color kTeal = Color(0xFF174143);
 const Color kWhite = Colors.white;
 
 class TreeScreen extends StatefulWidget {
-  final String userId;
-  final String baseUrl;
-
-  const TreeScreen({
-    super.key,
-    required this.userId,
-    this.baseUrl = 'https://your-api.example.com',
-  });
+  const TreeScreen({super.key});
 
   @override
   State<TreeScreen> createState() => _TreeScreenState();
@@ -42,8 +21,8 @@ class _TreeScreenState extends State<TreeScreen>
   bool _loading = true;
   String? _error;
 
-  double _wellnessScore = 0.6; // 0.0 - 1.0
-  String _topFactor = 'Sleep Quality';
+  PlanTreeProgress? _plan;
+  double get _wellnessScore => _plan?.completion ?? 0;
 
   @override
   void initState() {
@@ -82,39 +61,20 @@ class _TreeScreenState extends State<TreeScreen>
     });
 
     try {
-      final response = await ApiService().get('/wellness/${widget.userId}');
-
-      if (response.statusCode == 200) {
-        final data = response.data as Map<String, dynamic>;
-        setState(() {
-          _wellnessScore = (data['score'] as num?)?.toDouble() ?? 0.6;
-          _topFactor = data['topFactor'] as String? ?? 'Sleep Quality';
-          _loading = false;
-        });
-      } else {
-        throw Exception('Server returned ${response.statusCode}');
-      }
-    } catch (e) {
+      final plan = await PlanTreeProgress.load();
+      if (!mounted) return;
       setState(() {
-        // Fallback demo value so the screen remains usable offline.
-        _wellnessScore = 0.100;
-        _topFactor = 'Sleep Quality';
+        _plan = plan;
         _loading = false;
-        _error = 'Could not reach server — showing last known data.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _plan = null;
+        _loading = false;
+        _error = 'Plan progress is unavailable. Tap refresh to try again.';
       });
     }
-  }
-
-  String get _treeState {
-    if (_wellnessScore > 0.75) return 'Thriving';
-    if (_wellnessScore >= 0.45) return 'Stable';
-    return 'Stressed';
-  }
-
-  Color get _stateColor {
-    if (_wellnessScore > 0.75) return const Color(0xFF4CAF50);
-    if (_wellnessScore >= 0.45) return const Color(0xFFFFA000);
-    return const Color(0xFFE53935);
   }
 
   @override
@@ -195,14 +155,14 @@ class _TreeScreenState extends State<TreeScreen>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 8),
                       decoration: BoxDecoration(
-                        color: _stateColor.withOpacity(0.12),
+                        color: kTeal.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(45),
-                        border: Border.all(color: _stateColor, width: 1.2),
+                        border: Border.all(color: kTeal, width: 1.2),
                       ),
                       child: Text(
-                        _treeState,
+                        _plan?.stage ?? 'No plan data',
                         style: TextStyle(
-                          color: _stateColor,
+                          color: kTeal,
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                           letterSpacing: 0.5,
@@ -213,7 +173,7 @@ class _TreeScreenState extends State<TreeScreen>
 
                     // Wellness score percentage
                     Text(
-                      '${(_wellnessScore * 100).round()}%',
+                      _loading || _error != null ? '—' : '${(_wellnessScore * 100).round()}%',
                       style: const TextStyle(
                         color: kTeal,
                         fontSize: 44,
@@ -221,7 +181,7 @@ class _TreeScreenState extends State<TreeScreen>
                       ),
                     ),
                     const Text(
-                      'Wellness Score',
+                      'Plan completion',
                       style: TextStyle(
                         color: Colors.black54,
                         fontSize: 14,
@@ -229,44 +189,13 @@ class _TreeScreenState extends State<TreeScreen>
                     ),
                     const SizedBox(height: 20),
 
-                    // Top wellness factor
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 14, horizontal: 18),
-                      decoration: BoxDecoration(
-                        color: kTeal.withOpacity(0.06),
-                        borderRadius: BorderRadius.circular(16),
+                    if (!_loading && _error == null)
+                      Text(
+                        _plan!.hasPlan
+                            ? 'Your tree grows as you complete plan activities.'
+                            : 'Start a wellness plan to grow your tree.',
+                        textAlign: TextAlign.center,
                       ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.insights, color: kTeal),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Top Wellness Factor',
-                                  style: TextStyle(
-                                    color: Colors.black54,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                Text(
-                                  _topFactor,
-                                  style: const TextStyle(
-                                    color: kTeal,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
 
                     if (_error != null) ...[
                       const SizedBox(height: 14),
@@ -309,7 +238,7 @@ class TreePainter extends CustomPainter {
   });
 
   bool get _showFlowers => wellnessScore > 0.75;
-  bool get _showStressClouds => wellnessScore < 0.45;
+  bool get _showStressClouds => wellnessScore > 0 && wellnessScore < 0.45;
 
   /// 0.0 = struggling / bare-branch skeleton, 1.0 = fully thriving / lush canopy.
   double get _growthT => wellnessScore.clamp(0.0, 1.0);

@@ -87,6 +87,7 @@ class _LoginScreenState extends
       final data = response.data;
 
       final prefs = await SharedPreferences.getInstance();
+      if (prefs.getString('email') != data['email']) await prefs.clear();
       await prefs.setString('token', data['token']);
       await prefs.setString('name', data['name']);
       await prefs.setString('email', data['email']);
@@ -500,34 +501,6 @@ class _LoginScreenState extends
                               )
                             ),
 
-                            const SizedBox(height: 12),
-
-                            Center(
-                              child: TextButton(
-                                onPressed: () async {
-                                  final prefs = await SharedPreferences.getInstance();
-                                  await prefs.setString('token', 'dummy-debug-token');
-                                  await prefs.setString('name', 'Developer User');
-                                  await prefs.setString('email', 'dev@mindbloom.com');
-                                  if (mounted) {
-                                    Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => const RootScaffold()
-                                      )
-                                    );
-                                  }
-                                },
-                                child: const Text(
-                                  'Bypass Login (Debug Dev Mode)',
-                                  style: TextStyle(
-                                    color: Colors.blueGrey,
-                                    fontSize: 13,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
-                              ),
-                            )
                           ]
                         )
                       ),

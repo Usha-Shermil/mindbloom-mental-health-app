@@ -60,7 +60,7 @@ The project pins Flutter `3.22.2` in [client/.fvmrc](client/.fvmrc). Create `cli
 API_BASE_URL=http://127.0.0.1:5000/api
 ```
 
-For the standard Android emulator, use `http://10.0.2.2:5000/api`. For a physical device on the same network, replace the host with the development machine's LAN IP. Keep the `/api` suffix and match the backend port. Flutter bundles this file as an asset, so keep server credentials in `server/.env`.
+For the standard Android emulator, use `http://10.0.2.2:5000/api`. For a physical device on the same network, replace the host with the development machine's LAN IP. For a local HTTP Android build, also add that LAN address to `client/android/app/src/main/res/xml/network_security_config.xml` and rebuild the APK. Keep the phone and computer on the same trusted Wi-Fi network and leave the local services running. Keep the `/api` suffix and match the backend port. Flutter bundles this file as an asset, so keep server credentials in `server/.env`.
 
 ```bash
 cd client

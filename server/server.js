@@ -38,30 +38,9 @@ app.use(express.json());
 // Request logger middleware
 app.use((req, res, next) => {
   const start = Date.now();
-  const reqBody = req.body && Object.keys(req.body).length ? JSON.stringify(req.body) : "None";
-
-  const oldWrite = res.write;
-  const oldEnd = res.end;
-  const chunks = [];
-
-  res.write = function (chunk, ...args) {
-    if (chunk) chunks.push(Buffer.from(chunk));
-    return oldWrite.apply(res, [chunk, ...args]);
-  };
-
-  res.end = function (chunk, ...args) {
-    if (chunk) chunks.push(Buffer.from(chunk));
-    const responseBody = Buffer.concat(chunks).toString("utf8");
-    const duration = Date.now() - start;
-
-    console.log(`📡 [${new Date().toISOString()}] ${req.method} ${req.originalUrl} - Status: ${res.statusCode} (${duration}ms)`);
-    console.log(`   📥 Request Body:  ${reqBody}`);
-    console.log(`   📤 Response Body: ${responseBody.length > 500 ? responseBody.substring(0, 500) + "... [truncated]" : responseBody || "None"}`);
-    console.log(`   --------------------------------------------------------------------------------`);
-
-    return oldEnd.apply(res, [chunk, ...args]);
-  };
-
+  res.once("finish", () => {
+    console.log(`${req.method} ${req.path} — ${res.statusCode} (${Date.now() - start}ms)`);
+  });
   next();
 });
 
@@ -86,7 +65,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: err.message });
 });
 
-// ✅ This was missing!
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Server running on port ${PORT}`);

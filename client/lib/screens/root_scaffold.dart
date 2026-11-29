@@ -22,11 +22,11 @@ class _RootScaffoldState extends State<RootScaffold> {
     _currentIndex = widget.initialIndex;
   }
 
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    BehavioralAnalysisScreen(),
-    WeeklyPlanDashboardScreen(),
-    GamificationHomeScreen(),
+  List<Widget> get _screens => [
+    const HomeScreen(),
+    const BehavioralAnalysisScreen(),
+    const WeeklyPlanDashboardScreen(),
+    GamificationHomeScreen(visible: _currentIndex == 3),
   ];
 
   @override
