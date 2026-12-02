@@ -2,8 +2,9 @@
 
 ![MindBloom’s Flutter mood check-in app connects to an Express API backed by MongoDB and a Flask service for text classification.](docs/images/mindbloom-overview.png)
 
-<img width="2880" height="2880" alt="20261202_092040" src="https://github.com/user-attachments/assets/00397a20-7ddc-4985-b588-3dab7631b453" />
 <img width="2880" height="2880" alt="20261202_092001" src="https://github.com/user-attachments/assets/cd514101-0c02-4825-a071-b4fef24f4bb3" />
+<img width="2880" height="2880" alt="20261202_092040" src="https://github.com/user-attachments/assets/00397a20-7ddc-4985-b588-3dab7631b453" />
+
 
 MindBloom is a mental health self-assessment app. Users can complete PHQ-9 and GAD-7 questionnaires, describe how they feel in a free-text check-in, follow a seven-day plan of breathing, meditation, and journaling activities, and review their progress over time.
 
